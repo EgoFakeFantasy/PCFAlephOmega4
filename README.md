@@ -1,5 +1,7 @@
 # PCFAlephOmega4
 
+[中文](README.md) | [English](README.en.md)
+
 `PCFAlephOmega4` 是一个以 Lean 4 与 Mathlib 编写的 PCF 理论形式化项目。它的
 核心结果是 Shelah 的 `aleph_omega` 幂集上界在强极限假设下的直接基数形式：
 
