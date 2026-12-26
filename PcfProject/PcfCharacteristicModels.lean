@@ -9,7 +9,7 @@ namespace PcfProject
 
 universe u
 
-abbrev AlephOmegaOrdinal := Set.Iio targetAlephOmega.ord
+noncomputable abbrev AlephOmegaOrdinal := Set.Iio targetAlephOmega.ord
 
 noncomputable abbrev finiteAleph (n : Nat) : Cardinal.{u} :=
   Cardinal.aleph (n : Ordinal.{u})
@@ -81,7 +81,7 @@ noncomputable def finiteAlephIntervalEquiv
     Set.Iio (finiteAleph n).ord ≃ Set.Iio gamma := by
   apply Classical.choice
   apply Cardinal.eq.mp
-  rw [Cardinal.mk_Iio_ordinal, Cardinal.mk_Iio_ordinal,
+  rw [Ordinal.cardinalMk_Iio, Ordinal.cardinalMk_Iio,
     ordinal_card_eq_finiteAleph_of_interval n gamma hLower hUpper,
     Cardinal.card_ord]
 
@@ -193,7 +193,7 @@ noncomputable def alephOmegaElementaryHull
           hLanguage.trans
             (Cardinal.aleph0_le_lift.{u, u + 1}.mpr hk))
       (by
-        rw [Cardinal.mk_Iio_ordinal, Cardinal.card_ord]
+        rw [Ordinal.cardinalMk_Iio, Cardinal.card_ord]
         simpa only [Cardinal.lift_id', Cardinal.lift_lift] using
           (Cardinal.lift_le.{u + 1, u}.mpr
             (finiteAleph_lt_targetAlephOmega k).le)))
@@ -221,7 +221,7 @@ theorem alephOmegaElementaryHull_contains
           hLanguage.trans
             (Cardinal.aleph0_le_lift.{u, u + 1}.mpr hk))
       (by
-        rw [Cardinal.mk_Iio_ordinal, Cardinal.card_ord]
+        rw [Ordinal.cardinalMk_Iio, Cardinal.card_ord]
         simpa only [Cardinal.lift_id', Cardinal.lift_lift] using
           (Cardinal.lift_le.{u + 1, u}.mpr
             (finiteAleph_lt_targetAlephOmega k).le)))).1
@@ -250,7 +250,7 @@ theorem mk_alephOmegaElementaryHull
           hLanguage.trans
             (Cardinal.aleph0_le_lift.{u, u + 1}.mpr hk))
       (by
-        rw [Cardinal.mk_Iio_ordinal, Cardinal.card_ord]
+        rw [Ordinal.cardinalMk_Iio, Cardinal.card_ord]
         simpa only [Cardinal.lift_id', Cardinal.lift_lift] using
           (Cardinal.lift_le.{u + 1, u}.mpr
             (finiteAleph_lt_targetAlephOmega k).le)))).2
@@ -326,7 +326,7 @@ structure AlephOmegaStageModel (k : Nat) where
   cardinal_eq : Cardinal.mk substructure =
     Cardinal.lift.{u + 1} (finiteAleph.{u} k)
 
-def alephOmegaPreviousCarrier
+noncomputable def alephOmegaPreviousCarrier
     {k : Nat} (i : AlephOmegaChainStage.{u} k)
     (previous : forall j : AlephOmegaChainStage.{u} k,
       j < i -> AlephOmegaStageModel.{u} k) :
@@ -392,7 +392,7 @@ theorem mk_alephOmegaBase_le (k : Nat) :
         exact congrArg
           (fun z : Set.Iio (finiteAleph.{u} k).ord => z.1) hxy)
     _ = Cardinal.lift.{u + 1} (finiteAleph.{u} k) := by
-      rw [Cardinal.mk_Iio_ordinal, Cardinal.card_ord]
+      rw [Ordinal.cardinalMk_Iio, Cardinal.card_ord]
 
 theorem mk_union_le_infinite
     {α : Type u} {s t : Set α} {mu : Cardinal.{u}}
@@ -474,7 +474,7 @@ noncomputable def AlephOmegaTailCofinalFamily.memberPoint
               (F.member i n)).2)
         (finiteAleph_ord_lt_targetAlephOmega_ord (k + n + 1))⟩
 
-def alephOmegaStageSeed
+noncomputable def alephOmegaStageSeed
     {k : Nat} (hk : Cardinal.aleph0 <= finiteAleph.{u} k)
     (F : AlephOmegaTailCofinalFamily.{u} k)
     (a : Set AlephOmegaOrdinal.{u})
@@ -555,7 +555,7 @@ theorem alephOmegaModelChain_eq_stageStep
         (fun j _ => alephOmegaModelChain hk F a ha j) := by
   rw [alephOmegaModelChain, WellFounded.fix_eq]
 
-def alephOmegaModelUnion
+noncomputable def alephOmegaModelUnion
     {k : Nat} (hk : Cardinal.aleph0 <= finiteAleph.{u} k)
     (F : AlephOmegaTailCofinalFamily.{u} k)
     (a : Set AlephOmegaOrdinal.{u})
@@ -700,7 +700,7 @@ theorem alephOmegaInput_subset_finalSubstructure
   refine ⟨zero, alephOmegaStageSeed_subset_modelChain hk F a ha zero ?_⟩
   exact Or.inl (Or.inl (Or.inl (Or.inr hx)))
 
-def alephOmegaChainPreviousCarrier
+noncomputable def alephOmegaChainPreviousCarrier
     {k : Nat} (hk : Cardinal.aleph0 <= finiteAleph.{u} k)
     (F : AlephOmegaTailCofinalFamily.{u} k)
     (a : Set AlephOmegaOrdinal.{u})
@@ -1038,7 +1038,7 @@ theorem alephOmegaForward_value
     (alephOmegaForward n gamma xi).1 =
       (finiteAlephIntervalEquiv n gamma.1 hLower hUpper ⟨xi.1, hXi⟩).1 := by
   unfold alephOmegaForward
-  rw [dif_pos hLower, dif_pos hUpper, dif_pos hXi]
+  rw [dite_eq_left hLower, dite_eq_left hUpper, dite_eq_left hXi]
 
 theorem alephOmegaBackward_value
     (n : Nat) (gamma eta : AlephOmegaOrdinal.{u})
@@ -1049,7 +1049,7 @@ theorem alephOmegaBackward_value
       ((finiteAlephIntervalEquiv n gamma.1 hLower hUpper).symm
         ⟨eta.1, hEta⟩).1 := by
   unfold alephOmegaBackward
-  rw [dif_pos hLower, dif_pos hUpper, dif_pos hEta]
+  rw [dite_eq_left hLower, dite_eq_left hUpper, dite_eq_left hEta]
 
 theorem alephOmegaForward_backward
     (n : Nat) (gamma eta : AlephOmegaOrdinal.{u})
@@ -1269,7 +1269,7 @@ noncomputable def alephOmegaFinalCharacteristicModel
     obtain ⟨i, rfl⟩ := hGamma
     have hMem := alephOmegaStageCharacteristicPoint_mem_final
       hk F a ha n i
-    convert hMem using 1
+    exact hMem
   below_characteristic :=
     alephOmegaFinalSubstructure_below_characteristic hk F a ha
 

@@ -156,9 +156,11 @@ theorem IsPointwiseStrictExactUpperBound.localize
         by_cases hkX : X k
         · left
           refine ⟨?_, hkX⟩
-          simpa only [h', if_pos hkX] using hk
+          rw [show h' k = h k from ite_eq_left hkX] at hk
+          exact hk
         · right
-          simpa only [h', if_neg hkX] using hk)
+          rw [show h' k = d i0 k from ite_eq_right hkX] at hk
+          exact hk)
     obtain ⟨i, hi⟩ :=
       IsPointwiseStrictExactUpperBound.cofinalBelow F hExact h' hh'
     refine ⟨i, ?_⟩
@@ -166,7 +168,8 @@ theorem IsPointwiseStrictExactUpperBound.localize
     exact F.J.subset_small hi (by
       intro k hk
       have : Not (F.le k (h' k) (d i k)) := by
-        simpa only [h', if_pos hk.2] using hk.1
+        rw [show h' k = h k from ite_eq_left hk.2]
+        exact hk.1
       exact this)
 
 

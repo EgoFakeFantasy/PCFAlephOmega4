@@ -99,7 +99,7 @@ theorem pointwiseStrictDirectedBelow_succ_of_not_mem_pcf_of_two_power_lt
       hProper hRegular hNotPcf hDirected
     simpa only [Ideal.pushforward_id] using
       pushforwardCardinalProductClosedExactUpperBoundPrinciple_of_two_power_lt
-        (J := J) id hInfinite hRegular hUncountable hPower
+        (J := J) (fun i => i) hInfinite hRegular hUncountable hPower
   · have hSingular : Cardinal.IsSingular theta := by
       exact ⟨hUncountable.le, fun hEq =>
         hRegular ⟨hUncountable.le, hEq.symm.le⟩⟩
@@ -224,13 +224,13 @@ theorem exists_generator_step_of_canonicalBelow_directed_of_nonmax
   have hExact : CardinalProductClosedExactUpperBoundPrinciple A J theta := by
     simpa only [Ideal.pushforward_id] using
       pushforwardCardinalProductClosedExactUpperBoundPrinciple_of_two_power_lt
-        (J := J) id hInfinite hTheta hUncountable hPower
+        (J := J) (fun i => i) hInfinite hTheta hUncountable hPower
   have hExactLocal : forall X : CardinalIndex A -> Prop, (J.localize X).IsProper ->
       CardinalProductClosedExactUpperBoundPrinciple A (J.localize X) theta := by
     intro X _hX
     simpa only [Ideal.pushforward_id] using
       pushforwardCardinalProductClosedExactUpperBoundPrinciple_of_two_power_lt
-        (J := J.localize X) id hInfinite hTheta hUncountable hPower
+        (J := J.localize X) (fun i => i) hInfinite hTheta hUncountable hPower
   let d0 : ProductElement (cardinalProductFrame A J) := fun k =>
     Ordinal.ToType.mk ⟨0, (hRegulars k.1 k.2).ord_pos⟩
   have hPred : Cardinal.mk (CardinalIndex A -> Prop) <= Cardinal.lift.{u + 1} theta := by
@@ -313,7 +313,7 @@ theorem pointwiseStrictCorollary2412_of_two_power_lt
     intro K
     simpa only [Ideal.pushforward_id] using
       pushforwardCardinalProductClosedExactUpperBoundPrinciple_of_two_power_lt
-        (J := K) id hInfinite hTheta hUncountable hPower
+        (J := K) (fun i => i) hInfinite hTheta hUncountable hPower
   exact pointwiseStrictCorollary2412_of_exactUpperBounds_of_mk_predicates_le
     hTheta hPred hDirected (hExact J) (fun X _ => hExact (J.localize X)) d0
 
@@ -538,7 +538,7 @@ theorem canonicalBelowIndexIdeal_directed_of_two_power_below_coordinates
     have hLift : Cardinal.aleph0.{u + 1} < Cardinal.lift.{u + 1} a :=
       hInfinite.trans_lt ((Cardinal.cantor _).trans (hPower a ha))
     exact Cardinal.lift_lt.mp (by simpa only [Cardinal.lift_aleph0] using hLift)
-  refine Cardinal.lt_wf.induction (C := fun kappa : Cardinal.{u} =>
+  refine Cardinal.lt_wf.induction (motive := fun kappa : Cardinal.{u} =>
     (cardinalProductFrame A ((canonicalBelowIdeal A hRegulars kappa).restrictAlong
       (fun i : CardinalIndex A => i.1))).PointwiseStrictDirectedBelow kappa) theta ?_
   intro kappa ih T hT d
@@ -716,7 +716,7 @@ noncomputable def canonicalGeneratorPointwiseScale
             (canonicalGeneratorIndexSet hRegulars hSmall hInfinite hPower theta)))
       (cardinalScaleLength theta) := by
   classical
-  simpa only [canonicalGeneratorIndexSet, dif_pos hTheta] using
+  simpa only [canonicalGeneratorIndexSet, dite_eq_left hTheta] using
     (Classical.choice
       (Classical.choose_spec (exists_canonicalIndex_generator_of_two_power_below_coordinates
         hRegulars hSmall hInfinite hPower hTheta)).1)
@@ -742,7 +742,7 @@ noncomputable def canonicalGeneratorSystemOfTwoPowerBelowCoordinates
     exact hi ▸ i.2
   · intro theta hTheta
     apply canonicalGenerator_ideal_equiv_of_index_eq hRegulars (X theta)
-    simpa only [X, canonicalGeneratorIndexSet, dif_pos hTheta] using
+    simpa only [X, canonicalGeneratorIndexSet, dite_eq_left hTheta] using
       (Classical.choose_spec (exists_canonicalIndex_generator_of_two_power_below_coordinates
         hRegulars hSmall hInfinite hPower hTheta)).2
 
@@ -853,7 +853,7 @@ theorem cardinalProduct_directed_restrict_subset
   apply I.subset_small (hg t)
   rintro a ⟨i, hi, hBad⟩
   refine ⟨cardinalIndexMap hWA i, hi, ?_⟩
-  simpa only [e, extendCardinalProductElement_at_indexMap] using hBad
+  simpa only [e, extendCardinalProductElement_at_indexMap] using! hBad
 
 /-- The successor-directed invariant on every subfamily is derived from the
 canonical filtration, independently of which semantic generators are chosen. -/

@@ -32,14 +32,15 @@ See [TROPHIES.md](TROPHIES.md) for precise hypotheses and dependencies, [ProofNa
 
 ## Reproduction
 
-Lean and Mathlib are pinned to v4.30.0.
+The project pins Lean and Mathlib to v4.37.1. Install elan and Python 3.
 
 ```text
-lake update
+lake exe cache get
 lake build
+python scripts/replay.py PcfProject
 ```
 
-The build compiles `PcfProject.lean` and its dependencies. `PcfProject.AxiomAudit` audits the nine public results listed in [TROPHIES.md](TROPHIES.md). The default build on 2026-09-08 completed 1,018 jobs.
+The build compiles `PcfProject.lean` and its dependencies. `PcfProject.AxiomAudit` audits the nine public results listed in [TROPHIES.md](TROPHIES.md). The replay script checks all compiled modules with `leanchecker`, then exports the project theorems, including private ones, and their dependencies to the independent Lean4Lean kernel. CI also checks the transitive axioms of the main theorem.
 
 The public repository contains Lean sources, Lake configuration, documentation and CI. Build output, local logs, drafts and daily notes stay outside version control.
 

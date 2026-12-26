@@ -253,7 +253,7 @@ theorem nonempty_uniformSubsetCover_of_no_equal_cofinality
         gamma.ord.cof ≠ mu) :
     Nonempty (UniformSubsetCover alpha.ord.ToType mu) := by
   induction alpha using Cardinal.lt_wf.induction with
-  | h alpha ih =>
+  | ind alpha ih =>
       by_cases hSmall : alpha <= (2 : Cardinal.{u}) ^ mu
       · exact ⟨uniformSubsetCoverOfMkLeTwoPower
           alpha.ord.ToType hMu (by

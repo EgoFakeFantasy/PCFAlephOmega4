@@ -25,6 +25,8 @@ The construction proceeds in five stages:
 
 namespace PcfProject
 
+attribute [local implicit_reducible] cardinalProductFrame
+
 universe u
 
 /-! ## Finite generator paths and the universal path bound -/
@@ -117,7 +119,7 @@ theorem generatorPathCompositeFamily_characteristic
     generatorPathCompositeFamily hRegulars B f lambda (chi lambda) i = chi i := by
   classical
   obtain ⟨_, _, hPath⟩ := hPath
-  simp only [generatorPathCompositeFamily, dif_pos hPath]
+  simp only [generatorPathCompositeFamily, dite_eq_left hPath]
   exact GeneratorPath.eval_characteristic f chi hAgreement _
 
 /-- The terminal smallness argument: a bound on the whole composite family
@@ -348,10 +350,10 @@ theorem universalGeneratorPathComposite_erased
   classical
   by_cases h : Nonempty (GeneratorPath B i lambda)
   · simp only [universalGeneratorPathComposite, generatorErasedPathChoices,
-      generatorPathCompositeFamily, dif_pos h]
+      generatorPathCompositeFamily, dite_eq_left h]
     exact GeneratorPath.eval_erase f _ alpha
   · simp only [universalGeneratorPathComposite, generatorErasedPathChoices,
-      generatorPathCompositeFamily, dif_neg h]
+      generatorPathCompositeFamily, dite_eq_right h]
 
 /-- Simultaneously preselect bounds for every finite-path choice, before the
 thinned edge relation or characteristic function is known. The powerset gap
@@ -409,7 +411,7 @@ theorem exists_universalGeneratorPathBound_seed
   · intro i
     simpa only [Equiv.symm_apply_apply] using hSeed (equivShrink _ q) i
   · intro alpha
-    simpa only [q, universalGeneratorPathComposite_erased] using hg q alpha
+    simpa only [q, universalGeneratorPathComposite_erased] using! hg q alpha
 
 /-- The path-bound hypothesis is discharged by the universal seed. The
 remaining source obligation is cofinally high characteristic agreement for
@@ -677,7 +679,7 @@ theorem PointwiseStrictScale.initialSegment_exactUpperBound_of_cofinalMap_two_po
   have hPrinciple : CardinalProductClosedExactUpperBoundPrinciple A J kappa := by
     simpa only [Ideal.pushforward_id] using
       (pushforwardCardinalProductClosedExactUpperBoundPrinciple_of_two_power_lt
-        (J := J) id hIndexInfinite hKappaRegular hKappaUncountable hPower)
+        (J := J) (fun i => i) hIndexInfinite hKappaRegular hKappaUncountable hPower)
   obtain ⟨c, hc⟩ := hPrinciple d hIncreasing
   have hcFull := s.closedExactUpperBound_of_cofinal_subsequence alpha r hCofinal c hc
   exact exists_pointwiseStrictExactUpperBound_of_closed_of_upperBound
@@ -740,7 +742,7 @@ theorem PointwiseStrictScale.exactifiedValue_exact
     (cardinalProductFrame A J).IsPointwiseStrictExactUpperBound
       (fun beta : Set.Iio alpha => s.seq beta.1)
       (s.exactifiedValue hIndexInfinite alpha) := by
-  rw [PointwiseStrictScale.exactifiedValue, dif_pos hLarge]
+  rw [PointwiseStrictScale.exactifiedValue, dite_eq_left hLarge]
   exact Classical.choose_spec
     (s.exists_initialSegment_exactUpperBound_of_largeCofinality
       hIndexInfinite alpha hLarge)
@@ -769,7 +771,7 @@ theorem PointwiseStrictScale.exactifiedValue_eventuallyLe
         ⟨kappa, hRegular, hUncountable, hPower, r, hStrict, hCofinal⟩)
     intro beta
     exact s.increasing beta.2
-  · simp only [PointwiseStrictScale.exactifiedValue, dif_neg hLarge]
+  · simp only [PointwiseStrictScale.exactifiedValue, dite_eq_right hLarge]
     exact (cardinalProductFrame A J).eventuallyLe_refl (s.seq alpha)
 
 theorem PointwiseStrictScale.eventuallyPointwiseLt_exactifiedValue_of_lt
@@ -783,7 +785,7 @@ theorem PointwiseStrictScale.eventuallyPointwiseLt_exactifiedValue_of_lt
   by_cases hLarge : CardinalProductScaleIndexHasLargeCofinality A beta
   · exact (s.exactifiedValue_exact hIndexInfinite beta hLarge).1
       ⟨alpha, hAlphaBeta⟩
-  · simpa only [PointwiseStrictScale.exactifiedValue, dif_neg hLarge] using
+  · simpa only [PointwiseStrictScale.exactifiedValue, dite_eq_right hLarge] using!
       s.increasing hAlphaBeta
 
 /-- Normalize an entire pointwise-strict scale. At large-cofinality indices

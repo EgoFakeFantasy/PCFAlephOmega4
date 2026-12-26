@@ -1013,7 +1013,7 @@ theorem alephSuccSet_cardinalProductPcfLocalizationOutput_of_tail
           Cardinal.mk (CardinalIndex P) :=
         Cardinal.mk_subtype_mono hXPSubsetP
       have hPLt : Cardinal.mk (CardinalIndex P) < Cardinal.aleph0 :=
-        Cardinal.mk_lt_aleph0
+        Cardinal.mk_lt_aleph0 _
       exact hXPLeP.trans hPLt.le |>.trans (by
         rw [alephSuccSet_cardinalIndex_mk_eq_aleph0])
   | inr hLambdaXT =>

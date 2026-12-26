@@ -163,7 +163,7 @@ theorem successorAlephLocalRankClosedSequence_strictMono
     (successorAlephLocalRankClosedSequence hMax guess i).1 + 1 =
         (if hk : i < j then
           (successorAlephLocalRankClosedSequence hMax guess i).1 + 1 else 0) :=
-      by simp only [dif_pos hij]
+      by simp only [dite_eq_left hij]
     _ <= (⨆ k : OmegaThreeIndex.{u}, if hk : k < j then
           (successorAlephLocalRankClosedSequence hMax guess k).1 + 1 else 0) :=
       Ordinal.le_iSup _ i
@@ -245,7 +245,7 @@ theorem successorAlephLocalRankClosedSequence_isNormal
                       {l : Set.Iio k | l.1 ∈ guess beta})
                 else 0) + 1
           else 0) j)
-      rw [dif_pos hjs]
+      rw [dite_eq_left hjs]
       exact Ordinal.le_iSup _ alpha
     · exact bot_le
 
@@ -320,7 +320,7 @@ theorem successorAlephLocalRankClosedSequence_rank_lt_succ
             successorAlephLocalMaxPcfRank hMax
               ((fun k : Set.Iio j => (successorAlephLocalRankClosedSequence hMax guess k.1).1) ''
                 {k : Set.Iio j | k.1 ∈ guess alpha})
-          else 0) + 1 := by rw [dif_pos hRank]
+          else 0) + 1 := by rw [dite_eq_left hRank]
     _ <= ⨆ beta : OmegaThreeIndex.{u},
           (if h : successorAlephLocalMaxPcfRank hMax
                 ((fun k : Set.Iio j => (successorAlephLocalRankClosedSequence hMax guess k.1).1) ''
@@ -340,7 +340,7 @@ theorem successorAlephLocalRankClosedSequence_rank_lt_succ
                   ((fun k : Set.Iio j => (successorAlephLocalRankClosedSequence hMax guess k.1).1) ''
                     {k : Set.Iio j | k.1 ∈ guess beta})
               else 0) + 1
-        else 0) := by rw [dif_pos (lt_omegaThreeIndexSucc j)]
+        else 0) := by rw [dite_eq_left (lt_omegaThreeIndexSucc j)]
     _ <= (⨆ k : OmegaThreeIndex.{u},
           if hk : k < omegaThreeIndexSucc j then
             ⨆ beta : OmegaThreeIndex.{u},
@@ -730,7 +730,7 @@ theorem successorAlephFundamental_eventually_rapidSupportBelow_small
             (Cardinal.aleph eta) (Cardinal.aleph (eta + 1)) beta alpha = ∅ := by
           rw [cardinalProductRapidSupportBelow_eq hBetaCof,
             cardinalProductRapidSupport_eq hAlphaBeta,
-            smallInitialClub, dif_neg hBetaLimit]
+            smallInitialClub, dite_eq_right hBetaLimit]
           simp
         apply J.eventually_of_forall
         intro k
@@ -745,7 +745,7 @@ theorem successorAlephFundamental_eventually_rapidSupportBelow_small
     · have hEmpty : cardinalProductRapidSupportBelow
           (Cardinal.aleph eta) (Cardinal.aleph (eta + 1)) beta alpha = ∅ := by
         rw [cardinalProductRapidSupportBelow_eq hBetaCof,
-          cardinalProductRapidSupport, dif_neg hAlphaBeta]
+          cardinalProductRapidSupport, dite_eq_right hAlphaBeta]
       apply J.eventually_of_forall
       intro k
       rw [hEmpty]
@@ -758,7 +758,7 @@ theorem successorAlephFundamental_eventually_rapidSupportBelow_small
       simpa using hkPos
   · have hEmpty : cardinalProductRapidSupportBelow
         (Cardinal.aleph eta) (Cardinal.aleph (eta + 1)) beta alpha = ∅ := by
-      rw [cardinalProductRapidSupportBelow, if_neg hBetaCof]
+      rw [cardinalProductRapidSupportBelow, ite_eq_right hBetaCof]
     apply J.eventually_of_forall
     intro k
     rw [hEmpty]
@@ -836,7 +836,7 @@ theorem normalFundamental_value_cof_lt_sourceCof
   have hLiftCardI : Cardinal.lift.{u + 1} i.1.card <
       Cardinal.lift.{u + 1} eta.cof := Cardinal.lift_lt.mpr hCardI
   rw [Ordinal.cof_Iio, ← Ordinal.lift_cof,
-    Cardinal.mk_Iio_ordinal] at hCofLe
+    Ordinal.cardinalMk_Iio] at hCofLe
   exact Cardinal.lift_lt.mp (hCofLe.trans_lt hLiftCardI)
 
 /-! Below a successor-aleph coordinate attained at a normal limit stage,
@@ -855,7 +855,7 @@ theorem closedOrdinal_cof_lt_predecessorAleph_at_normalLimit
     (hBad : o < (Cardinal.aleph ((f i).1 + 1)).ord) :
     o.cof < Cardinal.aleph (f i).1 := by
   have hFiLimit : Order.IsSuccLimit (f i).1 :=
-    (hNormal.map_isSuccLimit hi).subtypeVal (isLowerSet_Iio eta)
+    (hNormal.map_isSuccLimit hi).subtypeVal (IsLowerSet.Iio eta)
   have hFiSingular : (Cardinal.aleph (f i).1).IsSingular := by
     rw [Cardinal.isSingular_aleph_iff]
     exact ⟨hFiLimit,
@@ -941,8 +941,8 @@ theorem successorAlephFundamental_eventually_top_of_localized_closedExactUpperBo
     have hSmall : Nonstationary
         ({i | (g (coord i)).1 < (coord i).1.ord /\ P i} : Set source) :=
       (nonstationary_iff_not_stationary _).mpr (by
-        simpa only [Bad, Set.mem_inter_iff, Set.mem_setOf_eq]
-          using hNotStationary)
+        simpa only [Bad, Set.mem_inter_iff, Set.mem_ofPred_eq]
+          using! hNotStationary)
     exact NS.subset_small hSmall (by
       intro i hi
       exact ⟨lt_of_not_ge hi.1, hi.2⟩)
@@ -983,13 +983,13 @@ theorem successorAlephFundamental_eventually_top_of_localized_closedExactUpperBo
     have hBad : (g (coord i)).1 <
         (Cardinal.aleph ((f i).1 + 1)).ord := by
       simpa only [Bad, coord, successorAlephFundamentalCardinalIndex,
-        successorAlephIioCardinalIndex] using hi.1.1.1
+        successorAlephIioCardinalIndex] using! hi.1.1.1
     have hLocal := closedOrdinal_cof_lt_predecessorAleph_at_normalLimit
       hNormal i hiLimit hCofTail hBad
     have hAlephLimit : Cardinal.aleph (f i).1 =
         ⨆ beta : Set.Iio (f i).1, Cardinal.aleph beta.1 :=
       Cardinal.aleph_limit
-        ((hNormal.map_isSuccLimit hiLimit).subtypeVal (isLowerSet_Iio eta))
+        ((hNormal.map_isSuccLimit hiLimit).subtypeVal (IsLowerSet.Iio eta))
     rw [hAlephLimit] at hLocal
     obtain ⟨beta, hBeta⟩ := exists_lt_of_lt_ciSup' hLocal
     let betaAtEta : Set.Iio eta :=
@@ -1007,7 +1007,7 @@ theorem successorAlephFundamental_eventually_top_of_localized_closedExactUpperBo
         (g (coord i)).1.cof < Cardinal.aleph (f (rank i)).1 := by
     intro i hi
     rw [show rank i = Classical.choose (hExistsRank i hi) by
-      simp only [rank, dif_pos hi]]
+      simp only [rank, dite_eq_left hi]]
     exact Classical.choose_spec (hExistsRank i hi)
   have hRegressive : RegressiveOn S rank := fun i hi => (hRankSpec i hi).1
   obtain ⟨j0, T, hTSub, hTStationary, hRankConst⟩ :=
@@ -1052,7 +1052,7 @@ theorem successorAlephFundamental_eventually_top_of_localized_closedExactUpperBo
     rw [Cardinal.lift_id'.{u, u + 1},
       show {k : CardinalIndex A // R k} = Set.range coord by rfl,
       ← Cardinal.mk_congr (Equiv.ofInjective coord hCoordInjective),
-      Cardinal.mk_Iio_ordinal, Cardinal.card_ord]
+      Ordinal.cardinalMk_Iio, Cardinal.card_ord]
     exact Cardinal.lift_lt.mpr hEtaCofGamma
   have hREventual : J.Eventually R := by
     rw [Ideal.pushforward_eventually_iff]
@@ -1269,8 +1269,8 @@ theorem mk_predicates_Iio_cofOrd
     (eta : Ordinal.{u}) :
     Cardinal.mk (Set.Iio eta.cof.ord -> Prop) =
       Cardinal.lift.{u + 1} ((2 : Cardinal.{u}) ^ eta.cof) := by
-  change Cardinal.mk (Set (Set.Iio eta.cof.ord)) = _
-  rw [Cardinal.mk_set, Cardinal.mk_Iio_ordinal, Cardinal.card_ord]
+  rw [← Cardinal.mk_congr (Set.memEquiv (α := Set.Iio eta.cof.ord))]
+  rw [Cardinal.mk_set, Ordinal.cardinalMk_Iio, Cardinal.card_ord]
   exact (Cardinal.lift_two_power eta.cof).symm
 
 theorem mk_predicates_Iio_cofOrd_le_lift
@@ -1319,7 +1319,7 @@ theorem successorAlephLocalLemma2410ExactUpperBounds :
   have hSourceMk : Cardinal.mk source =
       Cardinal.lift.{u + 1} eta.cof := by
     dsimp only [source]
-    rw [Cardinal.mk_Iio_ordinal, Cardinal.card_ord]
+    rw [Ordinal.cardinalMk_Iio, Cardinal.card_ord]
   have hSourceInfinite : Cardinal.aleph0 <= Cardinal.mk source := by
     rw [hSourceMk]
     calc
@@ -1882,7 +1882,7 @@ theorem successorAlephLocalMaxPcfRankClubWitnessBelow_of_clubMaxPcfBelow
     rw [aleph_successorAlephLocalMaxPcfIndex_eq hMax hBoundedNonempty]
     exact hCard
   rw [successorAlephLocalMaxPcfRank, hIndex,
-    ← Order.succ_eq_add_one, Ordinal.pred_succ]
+    Ordinal.pred_add_one]
 
 def SuccessorAlephLocalMaxPcfRankJechPropertiesBelow
     {theta : Ordinal.{u}}
@@ -1940,7 +1940,7 @@ theorem not_successorAlephLocalMaxPcfRankReflectionBelowAt_of_boundedJechPropert
     hReflect gamma hGammaX hRankInitialBound
   have hTypePos : 0 < Ordinal.type ((· < ·) : X -> X -> Prop) := by
     rw [hType]
-    simpa only [Cardinal.ord_aleph] using
+    simpa only [Cardinal.ord_aleph] using!
       (Cardinal.isSuccLimit_ord
         (Cardinal.aleph0_le_aleph
           (1 : Ordinal.{u + 1}))).bot_lt

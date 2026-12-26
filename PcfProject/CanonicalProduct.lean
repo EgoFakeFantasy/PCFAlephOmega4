@@ -74,6 +74,9 @@ noncomputable def cardinalProductFrame
   le_trans _ := le_trans
   J := J
 
+-- Make the defining coordinate type available to instance search and rewriting here.
+attribute [local implicit_reducible] cardinalProductFrame
+
 @[simp] theorem mk_cardinalProductFrame_coord
     {A : CardSet.{u}}
     (J : Ideal (CardinalIndex A))
@@ -138,8 +141,9 @@ theorem cardinalProductOrdinalValue_closedToProductOn
     (hk : X k) :
     cardinalProductOrdinalValue
       (cardinalProductClosedToProductOn d0 f X hX) k = (f k).1 := by
-  simp only [cardinalProductOrdinalValue, cardinalProductClosedToProductOn,
-    dif_pos hk]
+  unfold cardinalProductOrdinalValue cardinalProductClosedToProductOn
+  split
+  case isFalse h => exact absurd hk h
   exact congrArg Subtype.val
     ((Ordinal.ToType.mk : Set.Iio k.1.ord ≃o k.1.ord.ToType).symm_apply_apply
       ⟨(f k).1, hX k hk⟩)
@@ -259,7 +263,7 @@ theorem cardinalProductOrdinalValue_le_closedPointwiseSup
   have hLe := Ordinal.le_iSup
     (fun j : Set.Iio lambda.ord =>
       if j ∈ X then cardinalProductOrdinalValue (f j) k else 0) i
-  rw [if_pos hi] at hLe
+  rw [ite_eq_left hi] at hLe
   exact hLe
 
 /-! A pointwise supremum supported by fewer than `k` many family members
@@ -296,10 +300,10 @@ theorem cardinalProductClosedPointwiseSup_lt_of_mk_support_lt
   apply Ordinal.iSup_le
   intro i
   by_cases hi : i ∈ X
-  · rw [if_pos hi]
+  · rw [ite_eq_left hi]
     exact Ordinal.le_iSup
       (fun j : X => cardinalProductOrdinalValue (f j.1) k) ⟨i, hi⟩
-  · rw [if_neg hi]
+  · rw [ite_eq_right hi]
     exact bot_le
 
 /-! Arbitrary-type version of the small pointwise-supremum bound.  Unlike
@@ -492,7 +496,7 @@ theorem cardinalProductRapidSupport_eq
           (Set.Iio (⟨alpha.1, hAlphaBeta⟩ : Set.Iio beta.1) :
             Set (Set.Iio beta.1))) := by
   classical
-  rw [cardinalProductRapidSupport, dif_pos hAlphaBeta]
+  rw [cardinalProductRapidSupport, dite_eq_left hAlphaBeta]
 
 theorem cardinalProductRapidSupport_mk_lt_cof
     {lambda : Cardinal.{u}}
@@ -524,7 +528,7 @@ theorem cardinalProductRapidSupportBelow_eq
     cardinalProductRapidSupportBelow kappa lambda beta alpha =
       cardinalProductRapidSupport lambda beta alpha := by
   classical
-  rw [cardinalProductRapidSupportBelow, if_pos hBetaCof]
+  rw [cardinalProductRapidSupportBelow, ite_eq_left hBetaCof]
 
 theorem cardinalProductRapidSupportBelow_mk_lt_cof
     {kappa lambda : Cardinal.{u}}
@@ -552,12 +556,12 @@ theorem cardinalProductRapidSupportBelow_subset_Iio
     · rw [cardinalProductRapidSupport_eq hAlphaBeta] at hi
       obtain ⟨xi, hxi, rfl⟩ := hi
       have hXiAlpha : xi.1 < alpha.1 := by
-        simpa only [Set.mem_inter_iff, Set.mem_Iio] using hxi.2
-      simpa only [Set.mem_Iio] using hXiAlpha
+        simpa only [Set.mem_inter_iff, Set.mem_Iio] using! hxi.2
+      simpa only [Set.mem_Iio] using! hXiAlpha
     · rw [cardinalProductRapidSupport,
-        dif_neg hAlphaBeta] at hi
+        dite_eq_right hAlphaBeta] at hi
       exact hi.elim
-  · rw [cardinalProductRapidSupportBelow, if_neg hBetaCof] at hi
+  · rw [cardinalProductRapidSupportBelow, ite_eq_right hBetaCof] at hi
     exact hi.elim
 
 theorem cardinalProductClosedPointwiseSup_congr
@@ -580,8 +584,8 @@ theorem cardinalProductClosedPointwiseSup_congr
   congr 1
   funext i
   by_cases hi : i ∈ X
-  · rw [if_pos hi, if_pos hi, hfg hi]
-  · rw [if_neg hi, if_neg hi]
+  · rw [ite_eq_left hi, ite_eq_left hi, hfg hi]
+  · rw [ite_eq_right hi, ite_eq_right hi]
 
 /-! Source-level Definition 24.13.  At every `gamma`-cofinal terminal
 ordinal `beta`, rapidity supplies a club `C` such that each limit-stage
@@ -696,7 +700,7 @@ theorem exists_eventualDominatingStage_of_gammaRapid_of_smallSets_of_support
     intro i j hij
     exact hij
   have hInclusionDCofinal : IsCofinal (Set.range inclusionD) := by
-    simpa only [inclusionD, Subtype.range_coe_subtype] using hDClub.isCofinal
+    simpa only [inclusionD, Subtype.range_coe_subtype] using! hDClub.isCofinal
   have hCofD : Order.cof D = gamma := by
     rw [Order.cof_congr_of_strictMono hInclusionDStrict hInclusionDCofinal,
       hCofI]
@@ -729,7 +733,7 @@ theorem exists_eventualDominatingStage_of_gammaRapid_of_smallSets_of_support
     intro i j hij
     exact hij
   have hInclusionLCofinal : IsCofinal (Set.range inclusionL) := by
-    simpa only [inclusionL, Subtype.range_coe_subtype] using hLClub.isCofinal
+    simpa only [inclusionL, Subtype.range_coe_subtype] using! hLClub.isCofinal
   have hCofL : Order.cof L = gamma := by
     rw [Order.cof_congr_of_strictMono hInclusionLStrict hInclusionLCofinal,
       hCofD]
@@ -744,7 +748,7 @@ theorem exists_eventualDominatingStage_of_gammaRapid_of_smallSets_of_support
     hStageNormal.comp hDSubtypeNormal
   have hBetaInclusionNormal :
       Order.IsNormal (fun x : Set.Iio beta => x.1) := by
-    simpa only [Set.principalSegIio_apply] using
+    simpa only [Set.principalSegIio_apply] using!
       (Set.principalSegIio beta).isNormal
   have hStageDValueNormal :
       Order.IsNormal (fun i : D => (stage i.1).1) :=
@@ -973,9 +977,13 @@ theorem CardinalProductClosedExactUpperBound.localize
         by_cases hkX : X k
         · left
           refine ⟨?_, hkX⟩
-          simpa only [h', cardinalProductOrdinalValue, if_pos hkX] using hk
+          dsimp only [cardinalProductOrdinalValue] at hk ⊢
+          rw [show h' k = h k from ite_eq_left hkX] at hk
+          exact hk
         · right
-          simpa only [h', cardinalProductOrdinalValue, if_neg hkX] using hk)
+          dsimp only [cardinalProductOrdinalValue] at hk ⊢
+          rw [show h' k = d i0 k from ite_eq_right hkX] at hk
+          exact hk)
     obtain ⟨i, hi⟩ := hExact.2 h' hh'
     refine ⟨i, ?_⟩
     change J.Small (fun k => Not
@@ -983,7 +991,8 @@ theorem CardinalProductClosedExactUpperBound.localize
     exact J.subset_small hi (by
       intro k hk
       have : Not ((cardinalProductFrame A J).le k (h' k) (d i k)) := by
-        simpa only [h', if_pos hk.2] using hk.1
+        rw [show h' k = h k from ite_eq_left hk.2]
+        exact hk.1
       exact this)
 
 /-! Corollary 24.15.  A gamma-rapid increasing sequence cannot have a closed
@@ -1040,7 +1049,7 @@ theorem CardinalProductClosedExactUpperBound.eventually_cof_ge_of_gammaRapid_of_
     rw [Cardinal.lift_id'.{u, u + 1}]
     by_cases hk : B k
     · rw [show S k = Set.insert (fallback k) (base k) by
-        simp only [S, if_pos hk]]
+        simp only [S, ite_eq_left hk]]
       have hRangeLe : Cardinal.mk (base k) <=
           Cardinal.lift.{u + 1} (g k).1.cof := by
         calc
@@ -1048,7 +1057,7 @@ theorem CardinalProductClosedExactUpperBound.eventually_cof_ge_of_gammaRapid_of_
               Cardinal.mk (Set.Iio (g k).1.cof.ord) := by
             exact Cardinal.mk_range_le
           _ = Cardinal.lift.{u + 1} (g k).1.cof := by
-            rw [Cardinal.mk_Iio_ordinal, Cardinal.card_ord]
+            rw [Ordinal.cardinalMk_Iio, Cardinal.card_ord]
       have hRangeLt : Cardinal.mk (base k) <
           Cardinal.lift.{u + 1} gamma :=
         hRangeLe.trans_lt (Cardinal.lift_lt.mpr hk)
@@ -1077,7 +1086,7 @@ theorem CardinalProductClosedExactUpperBound.eventually_cof_ge_of_gammaRapid_of_
                 (Cardinal.lift_one.{u, u + 1}).symm
               _ < Cardinal.lift.{u + 1, u} gamma := hOneLift))
     · rw [show S k = ({fallback k} : Set (Ordinal.{u})) by
-        simp only [S, if_neg hk]]
+        simp only [S, ite_eq_right hk]]
       rw [Cardinal.mk_singleton]
       have hOne : (1 : Cardinal.{u}) < gamma :=
         Cardinal.one_lt_aleph0.trans hGammaUncountable
@@ -1136,9 +1145,9 @@ theorem CardinalProductClosedExactUpperBound.eventually_cof_ge_of_gammaRapid_of_
   have hSelectedBound : forall k, selected k < k.1.ord := by
     intro k
     by_cases hk : B k /\ cardinalProductOrdinalValue (f beta) k < (g k).1
-    · rw [show selected k = cofinalValue k by simp only [selected, if_pos hk]]
+    · rw [show selected k = cofinalValue k by simp only [selected, ite_eq_left hk]]
       exact (hCofinalValueSpec k hk.2).2.2.trans_le (g k).2
-    · rw [show selected k = fallback k by simp only [selected, if_neg hk]]
+    · rw [show selected k = fallback k by simp only [selected, ite_eq_right hk]]
       simp only [fallback]
       exact cardinalProductOrdinalValue_lt (f i0) k
   let h : ProductElement (cardinalProductFrame A (J.localize B)) :=
@@ -1154,17 +1163,17 @@ theorem CardinalProductClosedExactUpperBound.eventually_cof_ge_of_gammaRapid_of_
     intro k
     rw [hOrdinalValue]
     by_cases hk : B k /\ cardinalProductOrdinalValue (f beta) k < (g k).1
-    · rw [show selected k = cofinalValue k by simp only [selected, if_pos hk]]
+    · rw [show selected k = cofinalValue k by simp only [selected, ite_eq_left hk]]
       rw [show S k = Set.insert (fallback k) (base k) by
-        simp only [S, if_pos hk.1]]
+        simp only [S, ite_eq_left hk.1]]
       exact Set.mem_insert_of_mem _ (hCofinalValueSpec k hk.2).1
-    · rw [show selected k = fallback k by simp only [selected, if_neg hk]]
+    · rw [show selected k = fallback k by simp only [selected, ite_eq_right hk]]
       by_cases hkB : B k
       · rw [show S k = Set.insert (fallback k) (base k) by
-          simp only [S, if_pos hkB]]
+          simp only [S, ite_eq_left hkB]]
         exact Set.mem_insert _ _
       · rw [show S k = ({fallback k} : Set (Ordinal.{u})) by
-          simp only [S, if_neg hkB]]
+          simp only [S, ite_eq_right hkB]]
         exact Set.mem_singleton _
   have hAlphaLtH :
       (cardinalProductFrame A (J.localize B)).eventuallyPointwiseLt
@@ -1191,7 +1200,7 @@ theorem CardinalProductClosedExactUpperBound.eventually_cof_ge_of_gammaRapid_of_
             cardinalProductOrdinalValue (f beta) k < (g k).1 :=
           ⟨hkB, hk.1.2⟩
         rw [show selected k = cofinalValue k by
-          simp only [selected, if_pos hkGood]]
+          simp only [selected, ite_eq_left hkGood]]
         exact hk.1.1.trans_le
           (hCofinalValueSpec k hk.1.2).2.1)
   have hHLtG : CardinalProductEventuallyLtClosed (J.localize B) h g := by
@@ -1209,7 +1218,7 @@ theorem CardinalProductClosedExactUpperBound.eventually_cof_ge_of_gammaRapid_of_
           cardinalProductOrdinalValue (f beta) k < (g k).1 :=
         ⟨hkB, hk.1⟩
       rw [show selected k = cofinalValue k by
-        simp only [selected, if_pos hkGood]]
+        simp only [selected, ite_eq_left hkGood]]
       exact (hCofinalValueSpec k hk.1).2.2)
   have hExactB : CardinalProductClosedExactUpperBound (J.localize B) f g :=
     hExact.localize i0 B
@@ -1352,23 +1361,18 @@ theorem cardinalProductFrame_exists_common_eventual_upper_bound
     intro i
     change (show i.1.ord.ToType from x i) <=
       (show i.1.ord.ToType from z i)
-    by_cases hxy : (show i.1.ord.ToType from x i) <=
-        (show i.1.ord.ToType from y i)
-    · simpa only [z, if_pos hxy] using hxy
-    · simpa only [z, if_neg hxy] using
-        (cardinalProductFrame A J).le_refl i (x i)
+    dsimp only [z]
+    split
+    · assumption
+    · exact le_rfl
   · apply ReducedProductFrame.eventuallyLe_of_forallLe
     intro i
     change (show i.1.ord.ToType from y i) <=
       (show i.1.ord.ToType from z i)
-    by_cases hxy : (show i.1.ord.ToType from x i) <=
-        (show i.1.ord.ToType from y i)
-    · simpa only [z, if_pos hxy] using
-        (cardinalProductFrame A J).le_refl i (y i)
-    · have hyx : (show i.1.ord.ToType from y i) <=
-        (show i.1.ord.ToType from x i) :=
-        (not_le.mp hxy).le
-      simpa only [z, if_neg hxy] using hyx
+    dsimp only [z]
+    split
+    · exact le_rfl
+    · exact (not_le.mp (by assumption)).le
 
 /-! The quotient of canonical product elements by mutual eventual domination.
 The raw product function type is only a preorder modulo an ideal; this
@@ -1725,12 +1729,9 @@ theorem exists_strict_upper_bound_of_mk_lt_regular
     exists b, forall i, d i < b := by
   classical
   let f : ι -> Ordinal.{u} :=
-    fun i => Ordinal.typein
-      (fun a b : theta.ord.ToType => a < b)
-      (d i)
-  have hf : forall i, f i < theta.ord := by
-    intro i
-    simpa only [f] using Ordinal.typein_lt_self (d i)
+    fun i => (Ordinal.ToType.mk.symm (d i)).1
+  have hf : forall i, f i < theta.ord :=
+    fun i => (Ordinal.ToType.mk.symm (d i)).2
   have hBound : (iSup fun i => f i + 1) < theta.ord :=
     Ordinal.iSup_add_one_lt_of_lt_cof
       (by rwa [hRegular.cof_ord]) hf
@@ -1792,7 +1793,7 @@ theorem cardinalProduct_exists_pointwise_strict_upper_bound_of_mk_lt_on
       Ordinal.ToType.mk ⟨0, (hRegulars k.1 k.2).ord_pos⟩
   refine ⟨g, ?_⟩
   intro i k hk
-  simpa only [g, dif_pos hk] using hb k hk i
+  simpa only [g, dite_eq_left hk] using hb k hk i
 
 /-! Layered diagonalization.  The whole family may be as large as the limit
 of the coordinate cardinals: coordinate `k` only has to dominate the local
@@ -1992,7 +1993,7 @@ theorem cardinalProductQuotient_exists_lt_of_regulars
       cardinalProductFrame_exists_strict_upper_bound_of_mk_lt
         hRegulars hSmall hProper d
     refine ⟨Quotient.mk (cardinalProductFrameEventualSetoid A J) g, ?_⟩
-    simpa only [d] using hg (ULift.up Unit.unit)
+    simpa only [d] using! hg (ULift.up Unit.unit)
 
 /-! A coordinatewise diagonal bound only needs to hold on an eventual set of
     coordinates. This is the form used for nonprincipal countable-index
@@ -2026,7 +2027,9 @@ theorem cardinalProductQuotient_exists_lt_of_regulars
       (show k.1.ord.ToType from d i k) <
         (show k.1.ord.ToType from g k) := by
     intro k hk i
-    simpa only [g, dif_pos hk] using hb k hk i
+    have hEq : g k = b k hk := dite_eq_left hk
+    rw [hEq]
+    exact hb k hk i
   have hUpper : forall i,
       (cardinalProductFrame A J).eventuallyLt (d i) g := by
     intro i
@@ -2190,7 +2193,7 @@ theorem exists_cardinalProduct_cofinalFamily_of_localizedScales_cover
     infer_instance
   let d : (cardinalScaleLength theta).Level ->
       ProductElement (cardinalProductFrame A J) := fun alpha k =>
-    max (sX.seq alpha k) (sY.seq alpha k)
+    @max k.1.ord.ToType _ (sX.seq alpha k) (sY.seq alpha k)
   refine ⟨d, ?_⟩
   intro h
   obtain ⟨alpha, hAlpha⟩ := sX.cofinal h
@@ -2228,11 +2231,11 @@ theorem exists_cardinalProduct_cofinalFamily_of_localizedScales_cover
     · left
       refine ⟨?_, hkX⟩
       intro hLe
-      exact hk (hLe.trans (le_max_left _ _))
+      exact hk (hLe.trans (le_max_left (α := k.1.ord.ToType) (sX.seq gamma k) (sY.seq gamma k)))
     · right
       refine ⟨?_, hkY⟩
       intro hLe
-      exact hk (hLe.trans (le_max_right _ _)))
+      exact hk (hLe.trans (le_max_right (α := k.1.ord.ToType) (sX.seq gamma k) (sY.seq gamma k))))
 
 theorem exists_cardinalProduct_strictIncreasing_rapidBelow_of_directed
     {A : CardSet.{u}}
@@ -2259,7 +2262,6 @@ theorem exists_cardinalProduct_strictIncreasing_rapidBelow_of_directed
     dsimp only [L, cardinalScaleLength]
     infer_instance
   letI : WellFoundedLT L := by
-    refine ⟨?_⟩
     change WellFounded (cardinalScaleLength lambda).lt
     exact (cardinalScaleLength lambda).isWellOrder.wf
   let toIio : L -> Set.Iio lambda.ord := fun alpha =>
@@ -2301,7 +2303,7 @@ theorem exists_cardinalProduct_strictIncreasing_rapidBelow_of_directed
         previous beta hbeta else q
     obtain ⟨r, hr⟩ := hDirected L hLevelSmall family
     have hqr : (cardinalProductFrame A J).eventuallyPointwiseLt q r := by
-      simpa only [family, dif_neg (lt_irrefl alpha)] using hr alpha
+      simpa only [family, dite_eq_right (lt_irrefl alpha)] using hr alpha
     refine ⟨r, ?_, ?_⟩
     · intro beta
       have hqrOrd :=
@@ -2310,7 +2312,7 @@ theorem exists_cardinalProduct_strictIncreasing_rapidBelow_of_directed
         intro k hk
         exact hk.1.trans hk.2)
     · intro beta hbeta
-      simpa only [family, dif_pos hbeta] using hr beta
+      simpa only [family, dite_eq_left hbeta] using hr beta
   let seq : L -> ProductElement (cardinalProductFrame A J) :=
     WellFounded.fix wellFounded_lt
       (fun alpha previous => Classical.choose (hStep alpha previous))
@@ -2383,7 +2385,7 @@ theorem exists_cardinalProduct_strictIncreasing_rapidBelow_of_directed
         simpa only [toLevel, alphaLevel, L, cardinalScaleLength] using
           (Ordinal.ToType.mk :
             Set.Iio lambda.ord ≃o lambda.ord.ToType).lt_iff_lt.mpr hiAlpha
-      simp only [partialAt, dif_pos hiLevel, f]
+      simp only [partialAt, dite_eq_left hiLevel, f]
     have hSupEq := cardinalProductClosedPointwiseSup_congr hPartialEq
     have hChosen := (Classical.choose_spec
       (hStep alphaLevel (fun z hz => seq z))).1 betaLevel
@@ -2537,7 +2539,7 @@ theorem cardinalProductHullChosenCounterexample_spec
     CardinalProductHullCounterexample d c
       (cardinalProductHullChosenCounterexample d d0 c) := by
   classical
-  rw [cardinalProductHullChosenCounterexample, dif_pos hExists]
+  rw [cardinalProductHullChosenCounterexample, dite_eq_left hExists]
   exact Classical.choose_spec hExists
 
 /-! Source-sized W-tree hull for a pushed-forward ideal.  Only coordinates
@@ -2887,7 +2889,7 @@ theorem pushforwardCardinalProductHullClosed_roundingCode_value
   classical
   simp only [pushforwardCardinalProductHullClosed,
     pushforwardCardinalProductHullClosedOfValues]
-  rw [dif_pos (show exists j, c j = c i from ⟨i, rfl⟩)]
+  rw [dite_eq_left (show exists j, c j = c i from ⟨i, rfl⟩)]
   let j := Classical.choose (show exists j, c j = c i from ⟨i, rfl⟩)
   have hj : c j = c i :=
     Classical.choose_spec (show exists j, c j = c i from ⟨i, rfl⟩)
@@ -3155,7 +3157,7 @@ theorem pointwiseStrictDirectedBelow_succ_of_directedAt
     intro i
     have hEq : dCanonical (e i) = d i := by
       dsimp only [dCanonical]
-      rw [dif_pos ⟨i, rfl⟩]
+      rw [dite_eq_left ⟨i, rfl⟩]
       congr 1
       apply e.injective
       exact Classical.choose_spec
@@ -3188,7 +3190,7 @@ theorem pointwiseStrictDominatingSequence_of_directedBelow
   letI : LinearOrder L.Level := by
     change LinearOrder theta.ord.ToType
     infer_instance
-  letI : WellFoundedLT L.Level := ⟨L.isWellOrder.wf⟩
+  letI : WellFoundedLT L.Level := L.isWellOrder.wf
   have hStep : forall (alpha : L.Level)
       (previous : forall beta, beta < alpha -> ProductElement F),
       exists q : ProductElement F,
@@ -3220,10 +3222,10 @@ theorem pointwiseStrictDominatingSequence_of_directedBelow
         _ <= theta := hThetaRegular.aleph0_le
     obtain ⟨q, hq⟩ := hDirected (ULift.{u} (Fin 2)) hTwoSmall pair
     have hDq : F.eventuallyPointwiseLt (d alpha) q := by
-      simpa only [pair, if_pos] using hq (ULift.up (0 : Fin 2))
+      simpa only [pair, ite_eq_left] using hq (ULift.up (0 : Fin 2))
     have hPq : F.eventuallyPointwiseLt p q := by
       have hOneNe : (1 : Fin 2) ≠ 0 := by decide
-      simpa only [pair, if_neg hOneNe] using hq (ULift.up (1 : Fin 2))
+      simpa only [pair, ite_eq_right hOneNe] using hq (ULift.up (1 : Fin 2))
     refine ⟨q, hDq, ?_⟩
     intro beta hbeta
     exact F.eventuallyPointwiseLt_trans
@@ -3432,7 +3434,7 @@ theorem exists_localizedScaleAbsorbingFamily_of_supportEmbedding
   refine ⟨e (z, beta), ?_⟩
   have hd : d (e (z, beta)) = z.chosenScale.seq beta := by
     dsimp only [d]
-    rw [dif_pos ⟨(z, beta), rfl⟩]
+    rw [dite_eq_left ⟨(z, beta), rfl⟩]
     have hPair : Classical.choose
         (⟨(z, beta), rfl⟩ : e (z, beta) ∈ Set.range e) = (z, beta) := by
       apply e.injective
@@ -3638,7 +3640,7 @@ theorem exists_pushforwardLocalizedScaleAbsorbingFamily_of_supportEmbedding
   refine ⟨e (z, beta), ?_⟩
   have hd : d (e (z, beta)) = z.chosenScale.seq beta := by
     dsimp only [d]
-    rw [dif_pos ⟨(z, beta), rfl⟩]
+    rw [dite_eq_left ⟨(z, beta), rfl⟩]
     have hPair : Classical.choose
         (⟨(z, beta), rfl⟩ : e (z, beta) ∈ Set.range e) = (z, beta) := by
       apply e.injective
@@ -3776,7 +3778,7 @@ theorem pointwiseStrictCorollary2412_of_exactUpperBounds_of_absorbingFamily
               have hRaw :=
                 (cardinalProductFrame A J).eventuallyPointwiseLt_withLargerIdeal
                   (J.localize X) hJX (s.increasing hab)
-              simpa only [ReducedProductFrame.withIdeal, cardinalProductFrame] using hRaw
+              simpa only [ReducedProductFrame.withIdeal, cardinalProductFrame] using! hRaw
             cofinal := hCofinalX }⟩
       · obtain ⟨tY⟩ := hScaleY
         exact False.elim
@@ -3950,12 +3952,9 @@ theorem cardinalScaleLength_le_mk_of_cofinalFamily
         (d i) (s.seq (alpha i)) :=
     fun i => Classical.choose_spec (s.cofinal (d i))
   let f : ι -> Ordinal.{u} :=
-    fun i => Ordinal.typein
-      (fun a b : theta.ord.ToType => a < b)
-      (alpha i)
-  have hf : forall i, f i < theta.ord := by
-    intro i
-    simpa only [f] using Ordinal.typein_lt_self (alpha i)
+    fun i => (Ordinal.ToType.mk.symm (alpha i)).1
+  have hf : forall i, f i < theta.ord :=
+    fun i => (Ordinal.ToType.mk.symm (alpha i)).2
   have hBound : (iSup fun i => f i + 1) < theta.ord :=
     Ordinal.iSup_add_one_lt_of_lt_cof
       (by rwa [hRegular.cof_ord]) hf
@@ -4136,7 +4135,7 @@ theorem cardinalProductQuotientScale_of_cofinalFamily_of_cof_eq_lift
     change LinearOrder theta.ord.ToType
     infer_instance
   letI : WellFoundedLT (cardinalScaleLength theta).Level :=
-    ⟨(cardinalScaleLength theta).isWellOrder.wf⟩
+    (cardinalScaleLength theta).isWellOrder.wf
   let Q := CardinalProductQuotient A J
   letI : LinearOrder Q :=
     { cardinalProductQuotientPartialOrder with
@@ -4166,7 +4165,7 @@ theorem cardinalProductQuotientScale_of_cofinalFamily_of_cof_eq_lift
                 Ordinal.type (fun x y : (cardinalScaleLength theta).Level => x < y) := by
             rw [mk_cardinalScaleLength_level]
             exact (Ordinal.type_toType theta.ord).symm
-          simpa using Cardinal.mk_Iio_lt alpha hOrderType
+          simpa using! Cardinal.mk_Iio_lt alpha hOrderType
         _ = Order.cof Q := hCofEq.symm
     obtain ⟨b, hb⟩ :=
       cardinalProductQuotient_exists_strict_upper_bound_of_mk_lt_cof
@@ -4572,7 +4571,9 @@ noncomputable def extendCardinalProductElement
   classical
   change (if hAi : A i.1 then x ⟨i.1, hAi⟩ else
       Ordinal.ToType.mk ⟨0, (hRegulars i.1 (hAB i.1 i.2)).ord_pos⟩) = x i
-  rw [dif_pos i.2]
+  split
+  · rfl
+  · exact absurd i.2 (by assumption)
 
 @[simp] theorem restrict_extendCardinalProductElement
     {A B : CardSet.{u}}
@@ -4776,7 +4777,10 @@ noncomputable def focusedCardinalScaleSeq
     focusedCardinalScaleSeq hRegulars hTheta alpha
         (cardinalIndexOfMem hTheta) = alpha := by
   classical
-  simp only [focusedCardinalScaleSeq, dite_true]
+  unfold focusedCardinalScaleSeq
+  split
+  · rfl
+  · contradiction
 
 /-- A principal ideal focused at `theta ∈ A` realizes the coordinate order as
 a scale of length `theta`. -/
@@ -4795,22 +4799,22 @@ noncomputable def focusedCardinalScale
     constructor
     · apply (Ideal.excludePoint_eventually_iff
         (cardinalIndexOfMem hTheta) _).mpr
-      simpa only [focusedCardinalScaleSeq_at_index] using hAlphaBeta.le
+      erw [focusedCardinalScaleSeq_at_index hRegulars hTheta alpha,
+        focusedCardinalScaleSeq_at_index hRegulars hTheta beta]
+      exact hAlphaBeta.le
     · intro hBetaAlpha
       have hAtTheta := (Ideal.excludePoint_eventually_iff
         (cardinalIndexOfMem hTheta) _).mp hBetaAlpha
-      exact (not_le_of_gt hAlphaBeta) (by
-        simpa only [focusedCardinalScaleSeq_at_index] using hAtTheta)
+      erw [focusedCardinalScaleSeq_at_index hRegulars hTheta beta,
+        focusedCardinalScaleSeq_at_index hRegulars hTheta alpha] at hAtTheta
+      exact not_le_of_gt hAlphaBeta hAtTheta
   cofinal := by
     intro g
     refine ⟨g (cardinalIndexOfMem hTheta), ?_⟩
     apply (Ideal.excludePoint_eventually_iff
       (cardinalIndexOfMem hTheta) _).mpr
-    simpa only [focusedCardinalScaleSeq_at_index] using
-      (cardinalProductFrame A
-        (Ideal.excludePoint (cardinalIndexOfMem hTheta))).le_refl
-          (cardinalIndexOfMem hTheta)
-          (g (cardinalIndexOfMem hTheta))
+    erw [focusedCardinalScaleSeq_at_index hRegulars hTheta (g (cardinalIndexOfMem hTheta))]
+    exact (cardinalProductFrame A (Ideal.excludePoint (cardinalIndexOfMem hTheta))).le_refl _ _
 
 theorem focusedCardinalScale_hasTrueCofinality
     {A : CardSet.{u}}

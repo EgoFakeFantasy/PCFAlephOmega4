@@ -27,6 +27,8 @@ open scoped Cardinal
 
 namespace PcfProject
 
+attribute [local implicit_reducible] cardinalProductFrame
+
 universe u
 
 /-! ## 1. From the global finite maximum family to a cofinal tail family -/
@@ -43,7 +45,7 @@ noncomputable def alephSuccSetIndexEquiv :
 
 theorem alephSuccSetIndexEquiv_cardinal (n : Nat) :
     (alephSuccSetIndexEquiv.{u} n).1 = finiteAleph (n + 1) := by
-  simp [alephSuccSetIndexEquiv, alephSuccSetCardinalIndexOfNat,
+  simp [alephSuccSetCardinalIndexOfNat,
     finiteAleph, Nat.cast_add, Nat.cast_one]
 
 noncomputable def alephSuccFiniteMaxTailMember
@@ -67,7 +69,7 @@ noncomputable def alephSuccFiniteMaxTailMember
         alephSuccSet_cardinalIndex_small
         (fun _ hTheta => alephSuccSet_aleph0_lt _ hTheta) s) i
     rw [alephSuccSetIndexEquiv_cardinal] at h
-    simpa only [Nat.add_assoc] using h⟩
+    simpa only [Nat.add_assoc] using! h⟩
 
 noncomputable def alephOmegaTailOrdinalValue
     (k : Nat)
@@ -126,7 +128,7 @@ theorem alephSuccTailExtension_ordinalValue
     alephSuccSetIndexEquiv.symm_apply_apply (k + n)
   unfold cardinalProductOrdinalValue alephSuccTailExtension
   dsimp only
-  simp only [hm, dif_pos (Nat.le_add_right k n),
+  simp only [hm, dite_eq_left (Nat.le_add_right k n),
     Nat.add_sub_cancel_left]
   exact congrArg Subtype.val
     ((Ordinal.ToType.mk : Set.Iio
@@ -205,7 +207,7 @@ theorem alephOmegaStageCode_injective
   intro i j hij
   exact congrArg Prod.snd hij
 
-def alephOmegaCharacteristicWitness
+noncomputable def alephOmegaCharacteristicWitness
     {k : Nat} (hk : Cardinal.aleph0 <= finiteAleph.{u} k)
     (F : AlephOmegaTailCofinalFamily.{u} k)
     (a : Set AlephOmegaOrdinal.{u})
@@ -317,7 +319,7 @@ theorem alephOmegaStageCharacteristic_le_memberPoint
     (finiteAleph.{u} (k + n + 1)).ord ≃o
       (finiteAleph.{u} (k + n + 1)).ord.ToType).symm.monotone h
   simpa [alephOmegaStageCharacteristic, alephOmegaStageCode,
-    AlephOmegaTailCofinalFamily.memberPoint] using h'
+    AlephOmegaTailCofinalFamily.memberPoint] using! h'
 
 theorem alephOmegaCharacteristicWitness_exists_code_ge
     {k : Nat} (hk : Cardinal.aleph0 <= finiteAleph.{u} k)
@@ -425,7 +427,7 @@ noncomputable def alephOmegaCountableSubsetCharacteristic
     (a : CountableAlephOmegaSubset.{u}) : Nat -> Ordinal.{u} :=
   alephOmegaFinalCharacteristic hk F a.1 a.2
 
-abbrev AlephOmegaCharacteristicRange
+noncomputable abbrev AlephOmegaCharacteristicRange
     {k : Nat} (hk : Cardinal.aleph0 <= finiteAleph.{u} k)
     (F : AlephOmegaTailCofinalFamily.{u} k) :=
   Set.range (alephOmegaCountableSubsetCharacteristic hk F)
@@ -529,7 +531,7 @@ theorem mk_alephOmegaFinalSubstructure_le
     rw [alephOmegaFinalSubstructure_mem_iff]
     simp only [alephOmegaModelUnion, Set.mem_iUnion]
     constructor <;> rintro ⟨i, hi⟩ <;> exact ⟨i, hi⟩
-  exact (Cardinal.mk_congr (Equiv.setCongr hCarrier)).le.trans
+  exact (congrArg (fun X : Set AlephOmegaOrdinal => Cardinal.mk X) hCarrier).le.trans
     (mk_alephOmegaModelUnion_le hk F a ha)
 
 /-! ## 4. Count sequences by characteristic and fiber -/
@@ -646,7 +648,7 @@ theorem lift_targetAlephOmega_power_aleph0_eq_sequence_mk :
       Cardinal.mk (AlephOmegaSequence.{u}) := by
   simp only [AlephOmegaSequence, Cardinal.mk_arrow,
     Cardinal.mk_nat, Cardinal.lift_power, Cardinal.lift_aleph0,
-    AlephOmegaOrdinal, Cardinal.mk_Iio_ordinal, Cardinal.card_ord,
+    AlephOmegaOrdinal, Ordinal.cardinalMk_Iio, Cardinal.card_ord,
     Cardinal.lift_id']
 
 theorem lift_targetAlephOmega_power_aleph0_le_of_characteristic_bound

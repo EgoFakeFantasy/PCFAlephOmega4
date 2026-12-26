@@ -191,9 +191,9 @@ theorem smallInitialSegments_Iio_ord_of_isRegular
     SmallInitialSegments (alpha := Set.Iio c.ord) := by
   intro a
   rw [Ordinal.cof_Iio, ← Ordinal.lift_cof, hc.cof_ord]
-  simpa [Cardinal.mk_Iio_ordinal, Cardinal.card_ord] using
+  simpa [Ordinal.cardinalMk_Iio, Cardinal.card_ord] using
     Cardinal.mk_Iic_lt a (by simp) (by
-      simpa [Cardinal.mk_Iio_ordinal, Cardinal.card_ord] using
+      simpa [Ordinal.cardinalMk_Iio, Cardinal.card_ord] using
         Cardinal.lift_le.{u + 1, u}.mpr hc.aleph0_le)
 
 theorem cof_ord_toType_ne_aleph0_of_isRegular_of_aleph0_lt
@@ -736,7 +736,7 @@ theorem isClub_range_of_isNormal_of_isCofinal
   letI := WellFoundedLT.conditionallyCompleteLinearOrderBot alpha
   have hPreLUB : IsLUB (f ⁻¹' s) (sSup (f ⁻¹' s)) :=
     isLUB_csSup hPreNonempty hPreBdd
-  have hImageLUB := hf.map_isLUB hPreLUB hPreNonempty
+  have hImageLUB := hf.leftOrdContinuous hPreNonempty hPreLUB
   rw [Set.image_preimage_eq_of_subset hs] at hImageLUB
   obtain rfl := hb.unique hImageLUB
   exact Set.mem_range_self _
@@ -858,7 +858,7 @@ theorem isClub_preimage_of_isNormal_of_isCofinal
       exact hs hx
     · exact hNonempty.image f
     · exact DirectedOn.mono_comp hf.monotone hDirected
-    · exact hf.map_isLUB hLUB hNonempty
+    · exact hf.leftOrdContinuous hNonempty hLUB
   · intro a
     obtain ⟨y, hy, hFaY⟩ := hRangeInter.isCofinal (f a)
     obtain ⟨⟨b, rfl⟩, hbC⟩ := hy
@@ -958,11 +958,11 @@ theorem mk_range_inter_Iio_lt_lift_cof
       Cardinal.mk_image_le
     _ < Cardinal.mk (Set.Iio o.cof.ord) := by
       apply Cardinal.mk_Iio_lt
-      rw [Cardinal.mk_Iio_ordinal, Cardinal.card_ord]
+      rw [Ordinal.cardinalMk_Iio, Cardinal.card_ord]
       exact (Cardinal.lift_ord o.cof).symm.trans
         (Ordinal.type_lt_Iio o.cof.ord).symm
     _ = Cardinal.lift.{u + 1} o.cof := by
-      rw [Cardinal.mk_Iio_ordinal, Cardinal.card_ord]
+      rw [Ordinal.cardinalMk_Iio, Cardinal.card_ord]
 
 /-! Every limit ordinal has a club whose proper initial pieces have
 cardinality strictly below the ordinal's cofinality.  This is the club system
@@ -1002,7 +1002,7 @@ theorem smallInitialClub_isClub
     (hLimit : Order.IsSuccLimit o) :
     IsClub (smallInitialClub o) := by
   classical
-  rw [smallInitialClub, dif_pos hLimit]
+  rw [smallInitialClub, dite_eq_left hLimit]
   exact (Classical.choose_spec
     (exists_club_with_initial_segments_mk_lt_cof hLimit)).1
 
@@ -1014,7 +1014,7 @@ theorem smallInitialClub_initial_mk_lt_cof
       (Set.Iio alpha : Set (Set.Iio o))) <
       Cardinal.lift.{u + 1} o.cof := by
   classical
-  rw [smallInitialClub, dif_pos hLimit]
+  rw [smallInitialClub, dite_eq_left hLimit]
   exact (Classical.choose_spec
     (exists_club_with_initial_segments_mk_lt_cof hLimit)).2 alpha
 
@@ -1034,7 +1034,7 @@ theorem diagonalCofinalHypothesis_of_small_initial_segments
       | inl hTop =>
           letI : OrderTop alpha := hTop
           intro a
-          have hTopDiag : DiagonalInter C (Top.top : alpha) := by
+          have hTopDiag : (Top.top : alpha) ∈ DiagonalInter C := by
             intro beta _hbeta
             exact (hClub beta).isCofinal.top_mem
           exact Exists.intro (Top.top : alpha) (And.intro hTopDiag le_top)
@@ -1049,7 +1049,7 @@ theorem diagonalCofinalHypothesis_of_small_initial_segments
           let next (x : alpha) : alpha :=
             Classical.choose ((hInterClub x).isCofinal x)
           have hnext_mem (x : alpha) :
-              Set.iInter (fun beta : Set.Iic x => C beta.1) (next x) :=
+              next x ∈ Set.iInter (fun beta : Set.Iic x => C beta.1) :=
             (Classical.choose_spec ((hInterClub x).isCofinal x)).left
           have hnext_ge (x : alpha) : x <= next x :=
             (Classical.choose_spec ((hInterClub x).isCofinal x)).right
@@ -1063,7 +1063,7 @@ theorem diagonalCofinalHypothesis_of_small_initial_segments
           have hg_mono : Monotone g :=
             monotone_nat_of_le_succ hg_le_succ
           have hg_succ_mem (n : Nat) {beta : alpha}
-              (hbeta : beta <= g n) : C beta (g (n + 1)) := by
+              (hbeta : beta <= g n) : g (n + 1) ∈ C beta := by
             rw [hg_succ]
             exact Set.mem_iInter.mp (hnext_mem (g n))
               (Subtype.mk beta hbeta)
@@ -1074,8 +1074,8 @@ theorem diagonalCofinalHypothesis_of_small_initial_segments
               ((Order.aleph0_le_cof.lt_of_ne' hcof).trans_le' (by
                 simpa using Cardinal.mk_range_le_lift (f := g)))
           let b : alpha := sSup (Set.range g)
-          have hbDiag : DiagonalInter C b := by
-            change (forall beta, beta < b -> C beta b)
+          have hbDiag : b ∈ DiagonalInter C := by
+            change (forall beta, beta < b -> b ∈ C beta)
             intro beta hbeta
             change beta < sSup (Set.range g) at hbeta
             have hExists :=
@@ -1102,7 +1102,7 @@ theorem diagonalCofinalHypothesis_of_small_initial_segments
                     have htailMono : Monotone tail := by
                       intro i j hij
                       exact hg_mono (Nat.add_le_add_left hij (n + 1))
-                    have htailUpper : upperBounds (Set.range tail) b := by
+                    have htailUpper : b ∈ upperBounds (Set.range tail) := by
                       intro z hz
                       cases Set.mem_range.mp hz with
                       | intro k hk =>
@@ -1111,7 +1111,7 @@ theorem diagonalCofinalHypothesis_of_small_initial_segments
                             le_csSup hgBdd
                               (Set.mem_range_self (n + 1 + k))
                     have htailLeast :
-                        lowerBounds (upperBounds (Set.range tail)) b := by
+                        b ∈ lowerBounds (upperBounds (Set.range tail)) := by
                       intro c hc
                       change sSup (Set.range g) <= c
                       apply csSup_le (Set.range_nonempty g)
@@ -1309,7 +1309,7 @@ theorem exists_stationary_eqOn_const_of_small_codomain
     (hS : Stationary S) :
     exists b : beta, exists T : Set alpha,
       T <= S /\ Stationary T /\ Set.EqOn f (fun _ => b) T := by
-  let fiber : beta -> Set alpha := fun b => {a | S a /\ f a = b}
+  let fiber : beta -> Set alpha := fun b => {a | a ∈ S /\ f a = b}
   have hUnion : Set.iUnion fiber = S := by
     ext a
     simp only [Set.mem_iUnion]
@@ -1494,7 +1494,7 @@ theorem compl_stationary_of_nonstationary
     Stationary (Tᶜ) := by
   have hdiff : Stationary ((Set.univ : Set alpha) \ T) :=
     stationary_diff_of_nonstationary hcof (univ_stationary hcof) hT
-  simpa [Set.diff_eq] using hdiff
+  simpa [Set.sdiff_eq] using hdiff
 
 /-! A strengthened witness form of the standard stationary-cofinality
 argument. Besides the point of cofinality `mu`, it retains the cofinal
@@ -1520,7 +1520,7 @@ theorem exists_ordinalCof_eq_of_regular_lt_mem_club_with_cofinal_subset
     intro x y hxy
     exact hxy
   have hInclusionCofinal : IsCofinal (Set.range inclusion) := by
-    simpa only [inclusion, Subtype.range_coe_subtype] using hD.isCofinal
+    simpa only [inclusion, Subtype.range_coe_subtype] using! hD.isCofinal
   have hCofD : Order.cof D = Cardinal.lift.{u + 1} c := by
     rw [Order.cof_congr_of_strictMono hInclusionStrict hInclusionCofinal,
       Ordinal.cof_Iio, ← Ordinal.lift_cof, hC.cof_ord]
@@ -1552,7 +1552,7 @@ theorem exists_ordinalCof_eq_of_regular_lt_mem_club_with_cofinal_subset
   let X : Set (Ordinal.{u}) := Set.range value
   have hTypeX : Ordinal.type ((· < ·) : X -> X -> Prop) = muLift.ord := by
     have hIso : I ≃o X := hValueStrict.orderIso value
-    rw [← hIso.toRelIsoLT.ordinal_type_eq, hTypeI]
+    rw [← hIso.toRelIsoLT.ordinalType_congr, hTypeI]
   have hCardX : #X = muLift := by
     rw [← Ordinal.card_type ((· < ·) : X -> X -> Prop),
       hTypeX, Cardinal.card_ord]
@@ -1654,7 +1654,7 @@ theorem stationary_ordinalCof_eq_alephOne_below_alephThree :
         delta.1.cof = Cardinal.aleph 1} := by
   apply stationary_ordinalCof_eq_of_regular_lt
     Cardinal.isRegular_aleph_one
-  · simpa only [Nat.cast_ofNat, OfNat.ofNat] using
+  · simpa only [Nat.cast_ofNat, OfNat.ofNat] using!
       (Cardinal.isRegular_aleph_add_one (2 : Ordinal.{u}))
   · exact Cardinal.aleph_lt_aleph.mpr (by simp)
 
@@ -1735,7 +1735,7 @@ theorem exists_normal_advance_sequence
     infer_instance
   letI : WellFoundedLT I := by
     dsimp only [I]
-    exact gamma.ord.out.wo.toIsWellFounded
+    infer_instance
   have hLimit : Order.IsSuccLimit lambda.ord :=
     Cardinal.isSuccLimit_ord hLambda.aleph0_le
   let candidate (alpha : I)
@@ -1771,10 +1771,10 @@ theorem exists_normal_advance_sequence
     have hLe := Ordinal.le_iSup
       (fun eta : I => if heta : eta < alpha then
         (advance (previous eta heta)).1 + 1 else 0) beta
-    rw [dif_pos hbeta] at hLe
+    rw [dite_eq_left hbeta] at hLe
     simpa only using hLe
   let stage : I -> Set.Iio lambda.ord :=
-    WellFounded.fix (inferInstance : WellFoundedLT I).wf
+    WellFounded.fix (inferInstance : WellFoundedLT I)
       (fun alpha previous => step alpha previous)
   have hStageEq : forall alpha,
       stage alpha = step alpha (fun beta hbeta => stage beta) := by

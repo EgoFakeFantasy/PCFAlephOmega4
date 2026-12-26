@@ -11,6 +11,8 @@ the original increasing family. These are construction lemmas for Jech
 
 namespace PcfProject
 
+attribute [local implicit_reducible] cardinalProductFrame
+
 universe u v w
 
 theorem CardinalProductClosedExactUpperBound.lift_cardinal_le_of_cofinalBelow
@@ -97,7 +99,7 @@ theorem CardinalProductClosedExactUpperBound.lift_cardinal_le_coordinateSets
     have hOrdinal : cardinalProductOrdinalValue h k <=
         cardinalProductOrdinalValue (e a) k := by
       rw [hValue]
-      exact (by simpa only [a, dif_pos H] using (Classical.choose_spec H).2)
+      exact (by simpa only [a, dite_eq_left H] using (Classical.choose_spec H).2)
     exact (Ordinal.ToType.mk : Set.Iio k.1.ord ≃o k.1.ord.ToType).symm.le_iff_le.mp
       hOrdinal
   have H := hExact.lift_cardinal_le_of_cofinalBelow hRegular hProper hIncreasing
@@ -144,17 +146,17 @@ theorem CardinalProductClosedExactUpperBound.eventually_cof_gt_of_power_lt
     intro k
     refine ⟨fallback k, ?_⟩
     by_cases hk : B k
-    · simp only [S, if_pos hk]
+    · simp only [S, ite_eq_left hk]
       exact Set.mem_insert _ _
-    · simp only [S, if_neg hk, Set.mem_singleton_iff]
+    · simp only [S, ite_eq_right hk, Set.mem_singleton_iff]
   have hSTop : forall k x, x ∈ S k -> x < k.1.ord := by
     intro k x hx
     by_cases hk : B k
-    · simp only [S, if_pos hk] at hx
+    · simp only [S, ite_eq_left hk] at hx
       rcases hx with rfl | ⟨i, rfl⟩
       · exact cardinalProductOrdinalValue_lt (d alpha0) k
       · exact (q k i).2.trans_le (f k).2
-    · have hxEq : x = fallback k := by simpa only [S, if_neg hk, Set.mem_singleton_iff] using hx
+    · have hxEq : x = fallback k := by simpa only [S, ite_eq_right hk, Set.mem_singleton_iff] using hx
       rw [hxEq]
       exact cardinalProductOrdinalValue_lt (d alpha0) k
   have hBSelf : (J.localize B).Eventually B := by
@@ -166,7 +168,7 @@ theorem CardinalProductClosedExactUpperBound.eventually_cof_gt_of_power_lt
       ((J.localize B).eventually_and hBSelf
         (J.le_localize B _ (hExact.1 alpha0))) (by
       intro k hk x hx
-      simp only [S, if_pos hk.1] at hx
+      simp only [S, ite_eq_left hk.1] at hx
       rcases hx with rfl | ⟨i, rfl⟩
       · exact hk.2
       · exact (q k i).2)
@@ -176,7 +178,7 @@ theorem CardinalProductClosedExactUpperBound.eventually_cof_gt_of_power_lt
       intro k hk x hx
       obtain ⟨y, ⟨i, rfl⟩, hxy⟩ := (hq k).isCofinal_range ⟨x, hx⟩
       refine ⟨(q k i).1, ?_, hxy⟩
-      simp only [S, if_pos hk]
+      simp only [S, ite_eq_left hk]
       exact Set.mem_insert_of_mem _ ⟨i, rfl⟩)
   have hKappaLift : Cardinal.aleph0.{u + 1} <= Cardinal.lift.{u + 1} kappa := by
     simpa only [Cardinal.lift_aleph0] using Cardinal.lift_le.{u + 1}.mpr hKappa
@@ -188,13 +190,13 @@ theorem CardinalProductClosedExactUpperBound.eventually_cof_gt_of_power_lt
           Cardinal.mk (base k) <= Cardinal.mk (Set.Iio (f k).1.cof.ord) :=
             Cardinal.mk_range_le
           _ = Cardinal.lift.{u + 1} (f k).1.cof := by
-            rw [Cardinal.mk_Iio_ordinal, Cardinal.card_ord]
+            rw [Ordinal.cardinalMk_Iio, Cardinal.card_ord]
           _ <= Cardinal.lift.{u + 1} kappa := Cardinal.lift_le.mpr hk
-      rw [show S k = Set.insert (fallback k) (base k) by simp only [S, if_pos hk]]
+      rw [show S k = Set.insert (fallback k) (base k) by simp only [S, ite_eq_left hk]]
       exact Cardinal.mk_insert_le.trans
         ((add_le_add hBase (Cardinal.one_le_aleph0.trans hKappaLift)).trans_eq
           (Cardinal.add_eq_self hKappaLift))
-    · simp only [S, if_neg hk, Cardinal.mk_singleton]
+    · simp only [S, ite_eq_right hk, Cardinal.mk_singleton]
       exact Cardinal.one_le_aleph0.trans hKappaLift
   have hProductSize : Cardinal.mk (forall k, S k) <=
       (Cardinal.lift.{u + 1} kappa) ^ Cardinal.mk (CardinalIndex A) := by
@@ -412,7 +414,7 @@ theorem CardinalProductClosedExactUpperBound.scale_of_eventually_cof_profile
   have hValue (x : ProductElement (cardinalProductFrame B (J.pushforward p)))
       (k : CardinalIndex A) (hk : G k) :
       cardinalProductOrdinalValue (e x) k = (q k hk (x (p k))).1 := by
-    simp only [e, dif_pos hk, cardinalProductOrdinalValue, OrderIso.symm_apply_apply]
+    simp only [e, dite_eq_left hk, cardinalProductOrdinalValue, OrderIso.symm_apply_apply]
   have hBelow : forall x, CardinalProductEventuallyLtClosed J (e x) f := by
     intro x
     exact J.eventually_mono hProfile (by
@@ -444,7 +446,7 @@ theorem CardinalProductClosedExactUpperBound.scale_of_eventually_cof_profile
     intro k hk
     have hk' : G k /\ cardinalProductOrdinalValue x k < (f k).1 := hk
     have hxr : cardinalProductOrdinalValue x k <= (q k hk.1 (r k)).1 := by
-      simpa only [r, dif_pos hk'] using (Classical.choose_spec (hRound k hk.1 hk.2))
+      simpa only [r, dite_eq_left hk'] using (Classical.choose_spec (hRound k hk.1 hk.2))
     have hxb : cardinalProductOrdinalValue x k <= cardinalProductOrdinalValue (e b) k := by
       rw [hValue b k hk.1]
       exact hxr.trans ((hqMono k hk.1).monotone (hb k).le)
@@ -490,7 +492,7 @@ theorem CardinalProductClosedExactUpperBound.mem_pcf_of_eventually_cof_mem
   let p : CardinalIndex A -> CardinalIndex B := fun k =>
     if hk : B (f k).1.cof then ⟨(f k).1.cof, hk⟩ else ⟨(f k0).1.cof, hk0⟩
   have hProfile : J.Eventually (fun k => (p k).1 = (f k).1.cof) :=
-    J.eventually_mono hMem (by intro k hk; simp only [p, dif_pos hk])
+    J.eventually_mono hMem (by intro k hk; simp only [p, dite_eq_left hk])
   have hFibers : forall b : CardinalIndex B,
       Cardinal.mk {k : CardinalIndex A // p k = b} < Cardinal.lift.{u + 1} b.1 := by
     intro b
@@ -564,7 +566,7 @@ theorem cardinalProductRepresentation_mem_pcf_of_countable_profile_closed
   have hPrinciple : CardinalProductClosedExactUpperBoundPrinciple A J theta := by
     simpa only [Ideal.pushforward_id] using
       pushforwardCardinalProductClosedExactUpperBoundPrinciple_of_two_power_lt
-        (J := J) id hInfinite hTheta hThetaUncountable hPower
+        (J := J) (fun i => i) hInfinite hTheta hThetaUncountable hPower
   obtain ⟨f, hf⟩ := hPrinciple d hIncreasing
   apply hf.mem_pcf_of_eventually_cof_mem hUltra hTheta hIncreasing hRegulars
   · intro a ha

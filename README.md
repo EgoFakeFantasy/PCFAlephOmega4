@@ -50,16 +50,17 @@ import PcfProject
 
 ## 本地复核
 
-项目固定使用 Lean `v4.30.0` 与 Mathlib `v4.30.0`：
+项目固定使用 Lean 和 Mathlib v4.37.1。安装 elan 与 Python 3 后，在项目根目录运行以下命令。
 
 ```text
-lake update
+lake exe cache get
 lake build
+python scripts/replay.py PcfProject
 ```
 
 完整构建会编译根模块 `PcfProject.lean` 及其传递依赖，并在
 `PcfProject.AxiomAudit` 中集中审计 `TROPHIES.md` 列出的九个公开成果。
-2026-09-08 的默认构建通过了 1018 个构建任务。
+`leanchecker` 逐模块回放已编译的声明。另一个独立的内核实现 Lean4Lean 检查所有项目定理（含私有定理）及其依赖的导出文件。CI 还会核对主定理只使用允许的基础公理。
 
 ## 仓库范围
 

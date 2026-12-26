@@ -88,7 +88,7 @@ theorem successorAlephLocalMaxPcfCardinal_eq_of_nonempty
     successorAlephLocalMaxPcfCardinal hMax X =
       (successorAlephLocalMaxPcfWitness hMax X hX).theta := by
   classical
-  simp only [successorAlephLocalMaxPcfCardinal, dif_pos hX]
+  simp only [successorAlephLocalMaxPcfCardinal, dite_eq_left hX]
 
 theorem successorAlephLocalMaxPcfCardinal_mem_pcf
     {theta : Ordinal.{u}}
@@ -120,7 +120,7 @@ theorem successorAlephLocalMaxPcfCardinal_mono
         (successorAlephBoundedIndexSet_mono hXY))
       (successorAlephCardSet_regulars _)
   · rw [successorAlephLocalMaxPcfCardinal]
-    simp only [dif_neg hX]
+    simp only [dite_eq_right hX]
     exact bot_le
 
 theorem successorAlephCardinal_le_localMaxPcfCardinal
@@ -166,7 +166,7 @@ theorem aleph_successorAlephLocalMaxPcfIndex_eq
     Cardinal.aleph (successorAlephLocalMaxPcfIndex hMax X) =
       successorAlephLocalMaxPcfCardinal hMax X := by
   classical
-  simp only [successorAlephLocalMaxPcfIndex, dif_pos hX]
+  simp only [successorAlephLocalMaxPcfIndex, dite_eq_left hX]
   exact Classical.choose_spec (Cardinal.mem_range_aleph_iff.mpr
     (aleph0_le_successorAlephLocalMaxPcfCardinal hMax hX))
 
@@ -185,7 +185,7 @@ theorem successorAlephLocalMaxPcfIndex_mono
       aleph_successorAlephLocalMaxPcfIndex_eq hMax hY]
     exact successorAlephLocalMaxPcfCardinal_mono hMax hXY
   · rw [successorAlephLocalMaxPcfIndex]
-    simp only [dif_neg hX]
+    simp only [dite_eq_right hX]
     exact bot_le
 
 theorem mem_lt_successorAlephLocalMaxPcfIndex
@@ -232,7 +232,7 @@ theorem mem_le_successorAlephLocalMaxPcfRank
   have hLt := mem_lt_successorAlephLocalMaxPcfIndex hMax hiX hiTheta
   rcases Order.mem_range_succ_or_isSuccPrelimit
       (successorAlephLocalMaxPcfIndex hMax X) with ⟨j, hj⟩ | hLimit
-  · rw [← hj, Ordinal.pred_succ]
+  · rw [← hj, Order.succ_eq_add_one, Ordinal.pred_add_one]
     rw [← hj, Order.lt_succ_iff] at hLt
     exact hLt
   · rw [hLimit.ordinalPred_eq]
@@ -326,7 +326,7 @@ theorem successorAlephLocalMaxPcfRankCountableLocalizers_of_maxPcfLocalization
   intro X hXTheta hType
   have hTypePos : 0 < Ordinal.type ((· < ·) : X -> X -> Prop) := by
     rw [hType]
-    simpa only [Cardinal.ord_aleph] using
+    simpa only [Cardinal.ord_aleph] using!
       (Cardinal.isSuccLimit_ord
         (Cardinal.aleph0_le_aleph
           (1 : Ordinal.{u + 1}))).bot_lt
@@ -549,7 +549,7 @@ theorem exists_omegaOneClubLadderAtAlephThree
       exact ⟨i, rfl⟩
     let e : Set.Iio a ≃o L :=
       StrictMono.orderIsoOfSurjective toL hToLStrict hToLSurjective
-    rw [← e.toRelIsoLT.ordinal_type_eq, Ordinal.type_lt_Iio]
+    rw [← e.toRelIsoLT.ordinalType_congr, Ordinal.type_lt_Iio]
     simp only [a, Cardinal.ord_aleph, Ordinal.lift_omega,
       Ordinal.lift_one]
   have hUnderlyingImage :
@@ -660,7 +660,7 @@ theorem antitone_alephTwo_setFamily_stabilizes
   have hDomainCard :
       Cardinal.mk (Set.Iio (Cardinal.aleph (2 : Ordinal.{u})).ord) =
         Cardinal.lift.{u + 1} (Cardinal.aleph (2 : Ordinal.{u})) := by
-    rw [Cardinal.mk_Iio_ordinal, Cardinal.card_ord]
+    rw [Ordinal.cardinalMk_Iio, Cardinal.card_ord]
   have hLarge : Cardinal.lift.{u + 1}
       (Cardinal.aleph (2 : Ordinal.{u})) ≤ Cardinal.mk alpha := by
     rw [← hDomainCard]
@@ -671,20 +671,20 @@ theorem omegaTwoIndex_card :
     Cardinal.mk
       (Set.Iio (Cardinal.aleph (2 : Ordinal.{u})).ord) =
         Cardinal.lift.{u + 1} (Cardinal.aleph (2 : Ordinal.{u})) := by
-  rw [Cardinal.mk_Iio_ordinal, Cardinal.card_ord]
+  rw [Ordinal.cardinalMk_Iio, Cardinal.card_ord]
 
 theorem omegaThreeIndex_card :
     Cardinal.mk
       (Set.Iio (Cardinal.aleph (3 : Ordinal.{u})).ord) =
         Cardinal.lift.{u + 1} (Cardinal.aleph (3 : Ordinal.{u})) := by
-  rw [Cardinal.mk_Iio_ordinal, Cardinal.card_ord]
+  rw [Ordinal.cardinalMk_Iio, Cardinal.card_ord]
 
 theorem targetIndexOmega4_lift_cof_eq :
     (Ordinal.lift.{u + 1} targetIndexOmega4.{u}).cof =
       Cardinal.lift.{u + 1}
         (Cardinal.aleph (4 : Ordinal.{u})) := by
   have hRegular : (Cardinal.aleph (4 : Ordinal.{u})).IsRegular := by
-    simpa only [Nat.cast_ofNat, OfNat.ofNat] using
+    simpa only [Nat.cast_ofNat, OfNat.ofNat] using!
       (Cardinal.isRegular_aleph_add_one (3 : Ordinal.{u}))
   rw [← Ordinal.lift_cof, hRegular.cof_ord]
 
@@ -693,7 +693,7 @@ theorem alephThreeIio_cof_eq :
       (Set.Iio (Cardinal.aleph (3 : Ordinal.{u})).ord) =
         Cardinal.lift.{u + 1} (Cardinal.aleph (3 : Ordinal.{u})) := by
   have hRegular : (Cardinal.aleph (3 : Ordinal.{u})).IsRegular := by
-    simpa only [Nat.cast_ofNat, OfNat.ofNat] using
+    simpa only [Nat.cast_ofNat, OfNat.ofNat] using!
       (Cardinal.isRegular_aleph_add_one (2 : Ordinal.{u}))
   rw [Ordinal.cof_Iio, ← Ordinal.lift_cof, hRegular.cof_ord]
 
@@ -1083,7 +1083,7 @@ theorem omegaOneClubLadder_inter_of_mem_strictLimitPoints
       exact ⟨iBelow, Subtype.ext rfl⟩
     let e : LBelow ≃o L :=
       StrictMono.orderIsoOfSurjective toL hToLStrict hToLSurjective
-    exact e.toRelIsoLT.ordinal_type_eq.trans hL.1.2.1
+    exact e.toRelIsoLT.ordinalType_congr.trans hL.1.2.1
   have hTypeUpper :
       Ordinal.type ((· < ·) : MBelow -> MBelow -> Prop) <=
         Ordinal.omega.{u + 1} 1 := by
@@ -1093,7 +1093,7 @@ theorem omegaOneClubLadder_inter_of_mem_strictLimitPoints
     intro i j hij
     exact hij
   have hInclusionCofinal : IsCofinal (Set.range inclusion) := by
-    simpa only [inclusion, Subtype.range_coe_subtype] using
+    simpa only [inclusion, Subtype.range_coe_subtype] using!
       hMBelowClub.isCofinal
   have hCofMBelow : Order.cof MBelow =
       Cardinal.lift.{u + 1} (Cardinal.aleph (1 : Ordinal.{u})) := by
@@ -1133,7 +1133,7 @@ theorem omegaOneClubLadder_inter_of_mem_strictLimitPoints
       exact ⟨iBelow, Subtype.ext rfl⟩
     let e : MBelow ≃o M :=
       StrictMono.orderIsoOfSurjective toM hToMStrict hToMSurjective
-    exact e.toRelIsoLT.ordinal_type_eq.symm.trans hTypeMBelow
+    exact e.toRelIsoLT.ordinalType_congr.symm.trans hTypeMBelow
   let underlying : Set (Ordinal.{u}) :=
     (fun i : Set.Iio (Cardinal.aleph (3 : Ordinal.{u})).ord => i.1) ''
       M
@@ -1239,7 +1239,7 @@ theorem normal_map_omegaOneCofinalLadder_sSup
       (eta alpha).1 := by
   have hTypePos : 0 < Ordinal.type ((· < ·) : L -> L -> Prop) := by
     rw [hL.2.1]
-    simpa only [Cardinal.ord_aleph] using
+    simpa only [Cardinal.ord_aleph] using!
       (Cardinal.isSuccLimit_ord
         (Cardinal.aleph0_le_aleph (1 : Ordinal.{u + 1}))).bot_lt
   haveI : Nonempty L :=
@@ -1259,10 +1259,9 @@ theorem normal_map_omegaOneCofinalLadder_sSup
   have hValueNormal : Order.IsNormal
       (fun i : Set.Iio (Cardinal.aleph (3 : Ordinal.{u})).ord =>
         (eta i).1) := by
-    simpa only [Function.comp_apply, Set.principalSegIio_apply] using
+    simpa only [Function.comp_apply, Set.principalSegIio_apply] using!
       (Set.principalSegIio delta).isNormal.comp hEta
-  exact (hValueNormal.map_isLUB hLUB hLNonempty).csSup_eq
-    (hLNonempty.image fun i => (eta i).1)
+  exact (hValueNormal.leftOrdContinuous hLNonempty hLUB).sSup_eq
 
 /-! The continuous-chain content used after a club-guessing sequence has
 been fixed.  Pullback of clubs records continuity/cofinality of the trace;
@@ -1372,7 +1371,7 @@ theorem successorAlephLocalMaxPcfRankReflectionBelowAt_of_normal_of_clubRankClos
   have hTypePos : 0 <
       Ordinal.type ((· < ·) : guess alpha -> guess alpha -> Prop) := by
     rw [hLadder.2.1]
-    simpa only [Cardinal.ord_aleph] using
+    simpa only [Cardinal.ord_aleph] using!
       (Cardinal.isSuccLimit_ord
         (Cardinal.aleph0_le_aleph
           (1 : Ordinal.{u + 1}))).bot_lt
@@ -1422,7 +1421,7 @@ theorem successorAlephLocalMaxPcfRankReflectionBelowAt_of_normal_of_clubRankClos
           (eta i).1)
         (guess alpha)
         (hEtaValueStrict.strictMonoOn (guess alpha))
-    rw [← hIso.toRelIsoLT.ordinal_type_eq]
+    rw [← hIso.toRelIsoLT.ordinalType_congr]
     exact hLadder.2.1
   have hXC : X ⊆ (fun i : Set.Iio delta => i.1) '' C := by
     rintro x ⟨i, hiGuess, rfl⟩

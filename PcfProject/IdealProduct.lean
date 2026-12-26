@@ -682,7 +682,7 @@ theorem IsProper.not_eventually_false
     {J : Ideal I}
     (hProper : IsProper J) :
     Not (J.Eventually (fun _ => False)) := by
-  simpa only [Eventually, not_false_eq_true] using hProper
+  simpa only [IsProper, Eventually, not_false_eq_true] using hProper
 
 theorem IsProper.not_eventually_of_forall_not
     {J : Ideal I}

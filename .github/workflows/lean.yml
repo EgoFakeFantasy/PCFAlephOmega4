@@ -13,12 +13,15 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      LEAN_NUM_THREADS: "2"
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
 
       - name: Build with the pinned Lean toolchain
-        uses: leanprover/lean-action@v1
+        uses: leanprover/lean-action@50fcf42d2e460296f1a34b402e990d1b24f8b596
         with:
           test: false
           lint: false
@@ -30,3 +33,20 @@ jobs:
             echo 'Forbidden proof placeholder or project axiom found.'
             exit 1
           fi
+
+      - name: Check the main theorem's transitive axioms
+        run: |
+          lake env lean --trust=0 --stdin <<'LEAN'
+          import PcfProject
+          import Lean
+          open Lean in
+          run_cmd do
+            let allowed := #[`propext, `Classical.choice, `Quot.sound]
+            let name := `PcfProject.two_power_alephOmega_lt_alephOmega4
+            unless (← getEnv).contains name do throwError "Missing main theorem"
+            for ax in ← collectAxioms name do
+              unless allowed.contains ax do throwError "Unexpected axiom {ax}"
+          #print axioms PcfProject.two_power_alephOmega_lt_alephOmega4
+          LEAN
+      - name: Replay compiled modules and check exported theorems with Lean4Lean
+        run: python3 scripts/replay.py PcfProject
